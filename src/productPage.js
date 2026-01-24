@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 
-export default function ProductPage() {
+export default function ProductPage({ basket, setBasket }) {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
 
@@ -14,6 +14,10 @@ export default function ProductPage() {
 
   if (!product) return <p>Loading...</p>;
 
+  const addToBasket = () => {
+    setBasket([...basket, product]);
+  };
+
   return (
     <div>
       <h2>{product.title}</h2>
@@ -21,6 +25,10 @@ export default function ProductPage() {
       <p>
         <strong>Price:</strong> ${Number(product.price).toFixed(2)}
       </p>
+
+      <button onClick={addToBasket}>
+        Add to Basket
+      </button>
     </div>
   );
 }

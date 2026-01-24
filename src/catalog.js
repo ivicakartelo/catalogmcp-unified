@@ -1,4 +1,6 @@
+import { Routes, Route, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
+import ProductPage from "./productPage.js";
 
 export default function Catalog() {
   const [products, setProducts] = useState([]);
@@ -14,13 +16,25 @@ export default function Catalog() {
     <div style={{ padding: "20px" }}>
       <h1>Catalog</h1>
 
-      <ul>
-        {products.map(p => (
-          <li key={p.id}>
-            {p.title} — ${Number(p.price).toFixed(2)}
-          </li>
-        ))}
-      </ul>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <ul>
+              {products.map(p => (
+                <li key={p.id}>
+                  <Link to={`/products/${p.id}`}>
+                    {p.title}
+                  </Link>
+                  {" "}— ${Number(p.price).toFixed(2)}
+                </li>
+              ))}
+            </ul>
+          }
+        />
+
+        <Route path="/products/:id" element={<ProductPage />} />
+      </Routes>
     </div>
   );
 }

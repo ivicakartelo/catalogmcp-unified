@@ -1,9 +1,12 @@
 import express from "express";
 import mysql from "mysql2/promise";
 import cors from "cors";
+import { askAI } from "./aiClient.js";
 
 const app = express();
+
 app.use(cors());
+app.use(express.json());
 
 let db;
 
@@ -20,30 +23,57 @@ async function startServer() {
 
     // READ: get all products
     app.get("/api/products", async (req, res) => {
-      const [rows] = await db.query("SELECT id, title, price FROM products");
+      const [rows] = await db.query(
+        "SELECT id, title, price FROM products"
+      );
+
       res.json(rows);
     });
 
     // READ: get single product
     app.get("/api/products/:id", async (req, res) => {
-  const { id } = req.params;
+      const { id } = req.params;
 
-  const [rows] = await db.query(
-    "SELECT * FROM products WHERE id = ?",
-    [id]
-  );
+      const [rows] = await db.query(
+        "SELECT * FROM products WHERE id = ?",
+        [id]
+      );
 
-  if (rows.length === 0) {
-    return res.status(404).json({ message: "Product not found" });
-  }
+      if (rows.length === 0) {
+        return res.status(404).json({
+          message: "Product not found",
+        });
+      }
 
-  res.json(rows[0]);
-});
-
-
-    app.listen(5000, () => {
-      console.log("Server running on http://localhost:5000");
+      res.json(rows[0]);
     });
+
+    // AI
+    app.post("/api/ask-ai", async (req, res) => {
+      console.log("AI REQUEST RECEIVED:", req.body);
+
+      try {
+        const { question } = req.body;
+
+        const answer = await askAI(question);
+
+        res.json({ answer });
+
+      } catch (error) {
+        console.error("AI ERROR:", error);
+
+        res.status(500).json({
+          message: "AI request failed",
+        });
+      }
+    });
+
+    app.listen(5001, () => {
+      console.log(
+        "Server running on http://localhost:5001"
+      );
+    });
+
   } catch (err) {
     console.error(err);
   }

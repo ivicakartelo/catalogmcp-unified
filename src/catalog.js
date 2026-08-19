@@ -9,27 +9,100 @@ export default function Catalog() {
   const [products, setProducts] = useState([]);
   const [basket, setBasket] = useState([]);
 
-  // Load products (READ only)
+  // AI
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+
+  // Load products
   useEffect(() => {
-    fetch("http://localhost:5000/api/products")
+    fetch("http://localhost:5001/api/products")
       .then(res => res.json())
       .then(data => setProducts(data))
       .catch(err => console.error(err));
   }, []);
 
+  // Ask AI
+  async function askAI() {
+    if (!question.trim()) return;
+
+    try {
+      setAnswer("Thinking...");
+
+      const response = await fetch(
+        "http://localhost:5001/api/ask-ai",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            question: question,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      setAnswer(data.answer);
+    } catch (error) {
+      console.error(error);
+      setAnswer("Sorry, something went wrong.");
+    }
+  }
+
   return (
     <div style={{ padding: "20px" }}>
+
       <h1>Catalog</h1>
+
+      {/* AI */}
+      <div
+        style={{
+          marginBottom: "30px",
+          padding: "20px",
+          border: "1px solid #ccc",
+        }}
+      >
+        <h2>Ask our AI</h2>
+
+        <input
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Do you have laptops?"
+          style={{
+            width: "300px",
+            padding: "10px",
+          }}
+        />
+
+        <button
+          onClick={askAI}
+          style={{
+            marginLeft: "10px",
+            padding: "10px 15px",
+          }}
+        >
+          Ask AI
+        </button>
+
+        {answer && (
+          <p>
+            <strong>AI:</strong> {answer}
+          </p>
+        )}
+      </div>
 
       {/* Navigation */}
       <nav style={{ marginBottom: "20px" }}>
-        <Link to="/">Home</Link> |{" "}
+        <Link to="/">Home</Link>
+        {" | "}
         <Link to="/basket">
           Basket ({basket.length})
         </Link>
       </nav>
 
       <Routes>
+
         {/* HOME / CATALOG */}
         <Route
           path="/"
@@ -39,15 +112,16 @@ export default function Catalog() {
                 <li key={product.id}>
                   <Link to={`/products/${product.id}`}>
                     {product.title}
-                  </Link>{" "}
-                  — ${Number(product.price).toFixed(2)}
+                  </Link>
+                  {" — "}
+                  ${Number(product.price).toFixed(2)}
                 </li>
               ))}
             </ul>
           }
         />
 
-        {/* PRODUCT LANDING PAGE */}
+        {/* PRODUCT PAGE */}
         <Route
           path="/products/:id"
           element={
@@ -61,15 +135,21 @@ export default function Catalog() {
         {/* BASKET */}
         <Route
           path="/basket"
-          element={<Basket basket={basket} />}
+          element={
+            <Basket basket={basket} />
+          }
         />
 
         {/* INVOICE */}
         <Route
           path="/invoice"
-          element={<Invoice basket={basket} />}
+          element={
+            <Invoice basket={basket} />
+          }
         />
+
       </Routes>
+
     </div>
   );
 }

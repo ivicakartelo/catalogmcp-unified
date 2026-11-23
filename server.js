@@ -55,9 +55,9 @@ async function startServer() {
       try {
         const { question } = req.body;
 
-        const answer = await askAI(question);
+        const result = await askAI(question);
 
-        res.json({ answer });
+res.json(result);
 
       } catch (error) {
         console.error("AI ERROR:", error);

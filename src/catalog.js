@@ -15,11 +15,18 @@ export default function Catalog() {
 
   // Load products
   useEffect(() => {
-    fetch("http://localhost:5001/api/products")
-      .then(res => res.json())
-      .then(data => setProducts(data))
-      .catch(err => console.error(err));
-  }, []);
+  const loadProducts = async () => {
+    try {
+      const response = await fetch("http://localhost:5001/api/products");
+      const data = await response.json();
+      setProducts(data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  loadProducts();
+}, []);
 
   // Ask AI
   async function askAI() {
@@ -43,7 +50,15 @@ export default function Catalog() {
 
       const data = await response.json();
 
-      setAnswer(data.answer);
+setAnswer(data.answer);
+
+// Execute AI basket action
+if (data.basketAction?.type === "ADD_TO_BASKET") {
+  setBasket(prevBasket => [
+    ...prevBasket,
+    data.basketAction.product,
+  ]);
+}
     } catch (error) {
       console.error(error);
       setAnswer("Sorry, something went wrong.");

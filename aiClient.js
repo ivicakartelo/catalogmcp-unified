@@ -33,6 +33,7 @@ export async function askAI(question) {
   }));
 
   // Ask AI
+  let basketAction = null;
   let input = [
     {
       role: "user",
@@ -56,6 +57,17 @@ export async function askAI(question) {
         arguments: JSON.parse(item.arguments),
       });
 
+      if (item.name === "prepare_add_to_basket") {
+  const product = JSON.parse(result.content[0].text);
+
+  if (product.id) {
+    basketAction = {
+      type: "ADD_TO_BASKET",
+      product,
+    };
+  }
+}
+
       input.push(...response.output);
 
       input.push({
@@ -75,5 +87,8 @@ export async function askAI(question) {
 
   await mcpClient.close();
 
-  return response.output_text;
+  return {
+  answer: response.output_text,
+  basketAction,
+};
 }

@@ -35,6 +35,8 @@ export default function Catalog() {
     try {
       setAnswer("Thinking...");
 
+      console.log("REACT: Sending question to Express", question);
+
       const response = await fetch(
         "http://localhost:5001/api/ask-ai",
         {
@@ -49,11 +51,16 @@ export default function Catalog() {
       );
 
       const data = await response.json();
+      console.log(`[${data.traceId}] REACT: Response received`, data);
 
 setAnswer(data.answer);
 
 // Execute AI basket action
 if (data.basketAction?.type === "ADD_TO_BASKET") {
+  console.log(
+    `[${data.traceId}] REACT: Adding product to basket`,
+    data.basketAction.product
+  );
   setBasket(prevBasket => [
     ...prevBasket,
     data.basketAction.product,

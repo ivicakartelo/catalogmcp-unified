@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import express from "express";
 import mysql from "mysql2/promise";
 import cors from "cors";
@@ -49,24 +50,35 @@ async function startServer() {
     });
 
     // AI
-    app.post("/api/ask-ai", async (req, res) => {
-      console.log("AI REQUEST RECEIVED:", req.body);
+    
+app.post("/api/ask-ai", async (req, res) => {
+  const traceId = randomUUID();
 
-      try {
-        const { question } = req.body;
+  console.log(`\n[${traceId}] EXPRESS: AI request received`);
 
-        const result = await askAI(question);
+  try {
+    const { question } = req.body;
 
-res.json(result);
+    console.log(`[${traceId}] EXPRESS: Question: ${question}`);
 
-      } catch (error) {
-        console.error("AI ERROR:", error);
+    const result = await askAI(question, traceId);
 
-        res.status(500).json({
-          message: "AI request failed",
-        });
-      }
+    console.log(`[${traceId}] EXPRESS: AI request completed`);
+
+    res.json({
+      ...result,
+      traceId,
     });
+
+  } catch (error) {
+    console.error(`[${traceId}] EXPRESS ERROR:`, error);
+
+    res.status(500).json({
+      message: "AI request failed",
+      traceId,
+    });
+  }
+});
 
     app.listen(5001, () => {
       console.log(

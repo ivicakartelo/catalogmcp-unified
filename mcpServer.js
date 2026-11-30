@@ -8,6 +8,10 @@ const server = new McpServer({
   version: "1.0.0",
 });
 
+const traceId = process.env.TRACE_ID || "NO-TRACE-ID";
+
+console.error(`[${traceId}] MCP SERVER: Started`);
+
 const db = await mysql.createConnection({
   host: "localhost",
   user: "root",
@@ -24,10 +28,19 @@ server.registerTool(
     },
   },
   async ({ query }) => {
+    console.error(
+  `[${traceId}] MCP: search_products called`,
+  { query }
+);
     const [rows] = await db.query(
       "SELECT id, title, price FROM products WHERE title LIKE ?",
       [`%${query}%`]
     );
+
+    console.error(
+  `[${traceId}] MYSQL: Products found`,
+  rows
+);
 
     return {
       content: [
@@ -39,52 +52,6 @@ server.registerTool(
     };
   }
 );
-
-server.registerTool(
-  "prepare_add_to_basket",
-  {
-    description:
-      "Find a product requested by the customer and return its details for adding to the shopping basket.",
-    inputSchema: {
-      product_name: z.string().describe("Product title"),
-    },
-  },
-  async ({ product_name }) => {
-    const [rows] = await db.query(
-      "SELECT id, title, price FROM products WHERE title LIKE ?",
-      [`%${product_name}%`]
-    );
-
-    if (rows.length === 0) {
-      return {
-        content: [{
-          type: "text",
-          text: "Product not found",
-        }],
-      };
-    }
-
-    if (rows.length > 1) {
-      return {
-        content: [{
-          type: "text",
-          text: JSON.stringify({
-            message: "Multiple products found",
-            products: rows,
-          }),
-        }],
-      };
-    }
-
-    return {
-      content: [{
-        type: "text",
-        text: JSON.stringify(rows[0]),
-      }],
-    };
-  }
-);
-
 
 const transport = new StdioServerTransport();
 
